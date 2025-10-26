@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <title>爱尔兰税务计算器</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 600px; margin: auto; padding: 20px; }
+        input, button { width: 100%; margin-top: 10px; padding: 8px; font-size: 16px; }
+        .result { margin-top: 20px; background: #f4f4f4; padding: 15px; border-radius: 8px; white-space: pre-line; }
+    </style>
+</head>
+<body>
+<h1>welcome to ireland 人税务计算</h1>
+<h2>爱尔兰个人税务计算器</h2>
+
+<label>税前年薪（€）：</label>
+<input type="number" id="grossIncome" placeholder="例如 50000" required>
+
+<label>个人抵免（Personal Tax Credit）（€）：</label>
+<input type="number" id="personalCredit" placeholder="例如 1775" required>
+
+<label>雇员抵免（PAYE Credit）（€）：</label>
+<input type="number" id="payeCredit" placeholder="例如 1775" required>
+
+<label>其他税收抵免（Other Credits）（€）：</label>
+<input type="number" id="otherCredit" placeholder="例如 0">
+
+<button onclick="calculateTax()">开始计算</button>
+
+<div class="result" id="resultArea"></div>
+
+<button > <a href="loanCalculator.html" target="">贷款计算器</a></button>
+
+
+<script>
+    function calculateTax() {
+        const grossIncome = parseFloat(document.getElementById('grossIncome').value);
+        const personalCredit = parseFloat(document.getElementById('personalCredit').value);
+        const payeCredit = parseFloat(document.getElementById('payeCredit').value);
+        const otherCredit = parseFloat(document.getElementById('otherCredit').value);
+        const totalCredits = personalCredit + payeCredit + otherCredit;
+
+        // 所得税 Income Tax
+        let incomeTax = 0;
+        const standardRateCutoff = 42000;
+        if (grossIncome <= standardRateCutoff) {
+            incomeTax = grossIncome * 0.20;
+        } else {
+            incomeTax = standardRateCutoff * 0.20 + (grossIncome - standardRateCutoff) * 0.40;
+        }
+
+        incomeTax -= totalCredits;
+        if (incomeTax < 0) incomeTax = 0;
+
+        // USC
+        let usc = 0;
+        if (grossIncome > 13000) {
+            let remaining = grossIncome;
+
+            const band1 = Math.min(12012, remaining);
+            usc += band1 * 0.005;
+            remaining -= band1;
+
+            if (remaining > 0) {
+                const band2 = Math.min(22920 - 12012, remaining);
+                usc += band2 * 0.02;
+                remaining -= band2;
+            }
+
+            if (remaining > 0) {
+                const band3 = Math.min(70044 - 22920, remaining);
+                usc += band3 * 0.045;
+                remaining -= band3;
+            }
+
+            if (remaining > 0) {
+                usc += remaining * 0.08;
+            }
+        }
+
+        // PRSI
+        let prsi = 0;
+        if (grossIncome > 22000) {
+            prsi = grossIncome * 0.04;
+        }
+
+        // 总税额与净收入
+        const totalTax = incomeTax + usc + prsi;
+        const netIncome = grossIncome - totalTax;
+
+        const result = `
+------ 税务计算结果 ------
+应缴所得税（Income Tax）：€${incomeTax.toFixed(2)}
+应缴 USC：€${usc.toFixed(2)}
+应缴 PRSI：€${prsi.toFixed(2)}
+总税额（Total Tax）：€${totalTax.toFixed(2)}
+税后净收入（Net Income）：€${netIncome.toFixed(2)}
+税后每月净收入（每月）：€${(netIncome / 12).toFixed(2)}
+      `;
+
+        document.getElementById('resultArea').innerText = result;
+    }
+</script>
+
+</body>
+</html>

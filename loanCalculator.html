@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <title>贷款计算器</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; max-width: 600px; margin: auto; }
+        input, select, button { margin: 10px 0; width: 100%; padding: 8px; font-size: 16px; }
+        .result { margin-top: 20px; white-space: pre-line; background: #f9f9f9; padding: 15px; border-radius: 8px; }
+    </style>
+</head>
+<body>
+<h1>welcome to ireland 贷款计算</h1>
+<h2>贷款计算器</h2>
+
+<label>贷款金额（元）：</label>
+<input type="number" id="loanAmount" required>
+
+<label>贷款年限：</label>
+<input type="number" id="years" required>
+
+<label>年利率（例如 4.9 表示 4.9%）：</label>
+<input type="number" step="0.01" id="annualRate" required>
+
+<label>还款方式：</label>
+<select id="repaymentMethod">
+    <option value="1">等额本息</option>
+    <option value="2">等额本金</option>
+</select>
+
+<button onclick="calculateLoan()">开始计算</button>
+
+<button > <a href="index.html" target="">返回 爱尔兰个人税务计算器</a></button>
+<div class="result" id="resultArea"></div>
+
+<script>
+    function calculateLoan() {
+        const loanAmount = parseFloat(document.getElementById("loanAmount").value);
+        const years = parseInt(document.getElementById("years").value);
+        const annualRate = parseFloat(document.getElementById("annualRate").value);
+        const method = parseInt(document.getElementById("repaymentMethod").value);
+        const totalMonths = years * 12;
+        const monthlyRate = annualRate / 100 / 12;
+        let result = "";
+
+        if (method === 1) {
+            result += "【等额本息还款】\n";
+            const monthlyPayment = (loanAmount * monthlyRate * Math.pow(1 + monthlyRate, totalMonths)) /
+                (Math.pow(1 + monthlyRate, totalMonths) - 1);
+            const totalPayment = monthlyPayment * totalMonths;
+            const interest = totalPayment - loanAmount;
+
+            result += `每月还款：${monthlyPayment.toFixed(2)} 元\n`;
+            result += `总还款金额：${totalPayment.toFixed(2)} 元\n`;
+            result += `总利息：${interest.toFixed(2)} 元`;
+
+        } else if (method === 2) {
+            result += "【等额本金还款】\n";
+            const principalPerMonth = loanAmount / totalMonths;
+            let totalPayment = 0;
+
+            for (let month = 1; month <= totalMonths; month++) {
+                const interestForMonth = (loanAmount - principalPerMonth * (month - 1)) * monthlyRate;
+                const monthlyPayment = principalPerMonth + interestForMonth;
+                totalPayment += monthlyPayment;
+                result += `第 ${month} 月还款：${monthlyPayment.toFixed(2)} 元\n`;
+            }
+
+            const interest = totalPayment - loanAmount;
+            result += `\n总还款金额：${totalPayment.toFixed(2)} 元\n`;
+            result += `总利息：${interest.toFixed(2)} 元`;
+        } else {
+            result = "还款方式输入有误！";
+        }
+
+        document.getElementById("resultArea").innerText = result;
+    }
+</script>
+
+</body>
+</html>
